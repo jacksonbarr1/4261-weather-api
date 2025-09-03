@@ -6,6 +6,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 const OPEN_WEATHER_API_KEY = process.env.OPEN_WEATHER_API_KEY;
+const mobileApiKey = process.env.MOBILE_API_KEY;
 
 app.get('/', (req, res) => {
     res.send('Hello world!');
@@ -15,7 +16,16 @@ app.listen(port, () => {
     console.log('Server is running on port ' + port);
 })
 
-app.get('/api/weather', async (req, res) => {
+const authenticateApiKey = (req, res, next) => {
+    const apiKey = req.header('X-API-Key');
+    if (apiKey && apiKey === mobileApiKey) {
+        next();
+    } else {
+        res.status(401).json({ error: 'Unauthorized: Invalid or missing API key.' });
+    }
+}
+
+app.get('/api/weather', authenticateApiKey, async (req, res) => {
     const { city, state, country } = req.query;
 
     console.log(`Fetching weather data for ${city}, ${state}, ${country}`);
