@@ -28,7 +28,9 @@ The API has a single endpoint `GET /api/weather` with three query parameters
 - `country`, not required, defaults to `USA`
 
 ### Example Request
-`http://localhost:3000/api/weather?city=Miami&state=Florida&country=USA`
+Local: `http://localhost:3000/api/weather?city=Miami&state=Florida&country=USA`
+
+Deployed (For calling on the frontend): `https://weather-api-1031436540785.us-east1.run.app/api/weather?city=Atlanta`
 
 ### Example Response
 
