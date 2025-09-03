@@ -45,22 +45,24 @@ app.get('/api/weather', async (req, res) => {
             country: forecastData.city.country
         };
 
-        const currentWeather = {
-            temperature: forecastData.list[0].main.temp,
-            feels_like: forecastData.list[0].main.feels_like,
-            temp_min: forecastData.list[0].main.temp_min,
-            temp_max: forecastData.list[0].main.temp_max,
-            humidity: forecastData.list[0].main.humidity,
-            pressure: forecastData.list[0].main.pressure,
-            wind_speed: forecastData.list[0].wind.speed,
-            wind_gust: forecastData.list[0].wind.gust,
-            cloudiness: forecastData.list[0].clouds.all,
-            description: forecastData.list[0].weather[0].description,
-        };
+        const forecasts = [];
+        forecastData.list.forEach(item => {
+            const forecast = {
+                timestamp: item.dt,
+                date: item.dt_txt, // This is a human-readable string
+                temperature: item.main.temp,
+                feels_like: item.main.feels_like,
+                description: item.weather[0].description,
+                icon: item.weather[0].icon,
+                humidity: item.main.humidity,
+                wind_speed: item.wind.speed
+            };
+            forecasts.push(forecast);
+        });
 
         const summary = {
             location,
-            currentWeather
+            forecasts
         };
 
         res.json(summary);
