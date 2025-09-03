@@ -24,10 +24,8 @@ app.get('/api/weather', async (req, res) => {
         return res.status(400).json({ error: 'City is a required query parameter.' });
     }
 
-    // Default country to 'USA' if not provided
     const finalCountry = country || 'USA';
     
-    // Call getLatLong with the parsed and defaulted parameters
     const [lat, long] = await getLatLong(city, state, finalCountry);
     
     if (!lat || !long) {
@@ -50,8 +48,14 @@ app.get('/api/weather', async (req, res) => {
         const currentWeather = {
             temperature: forecastData.list[0].main.temp,
             feels_like: forecastData.list[0].main.feels_like,
+            temp_min: forecastData.list[0].main.temp_min,
+            temp_max: forecastData.list[0].main.temp_max,
+            humidity: forecastData.list[0].main.humidity,
+            pressure: forecastData.list[0].main.pressure,
+            wind_speed: forecastData.list[0].wind.speed,
+            wind_gust: forecastData.list[0].wind.gust,
+            cloudiness: forecastData.list[0].clouds.all,
             description: forecastData.list[0].weather[0].description,
-            icon: forecastData.list[0].weather[0].icon
         };
 
         const summary = {
@@ -61,7 +65,6 @@ app.get('/api/weather', async (req, res) => {
 
         res.json(summary);
     } catch (error) {
-        // You can add more specific error logging to help debug
         if (error.response) {
             res.status(error.response.status).json(error.response.data);
         } else if (error.request) {
@@ -73,7 +76,6 @@ app.get('/api/weather', async (req, res) => {
 });
 
 const getLatLong = async (city, state, country) => {
-    // Construct the query string, defaulting state/country to an empty string if not provided
     const query = `${city}${state ? `,${state}` : ''}${country ? `,${country}` : ''}`;
     const url = `http://api.openweathermap.org/geo/1.0/direct?q=${query}&limit=1&appid=${OPEN_WEATHER_API_KEY}`;
     
