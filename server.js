@@ -8,9 +8,7 @@ const port = process.env.PORT || 3000;
 const OPEN_WEATHER_API_KEY = process.env.OPEN_WEATHER_API_KEY;
 const mobileApiKey = process.env.MOBILE_API_KEY;
 
-app.get('/', (req, res) => {
-    res.send('Hello world!');
-})
+
 
 app.listen(port, () => {
     console.log('Server is running on port ' + port);
@@ -24,6 +22,11 @@ const authenticateApiKey = (req, res, next) => {
         res.status(401).json({ error: 'Unauthorized: Invalid or missing API key.' });
     }
 }
+
+app.get('/', authenticateApiKey, (req, res) => {
+    res.send('Hello world!');
+})
+
 
 app.get('/api/weather', authenticateApiKey, async (req, res) => {
     const { city, state, country } = req.query;
