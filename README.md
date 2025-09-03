@@ -19,6 +19,9 @@
 
 
 ## Usage
+**!!! Important !!!** To authenticate, you must include the `MOBILE_API_KEY` in the header of each request. This should be defined in the `.env` with the OpenWeatherAPI Key. Add the key as the value for a `X-API-Key` header.
+
+
 The API has a single endpoint `GET /api/weather` with three query parameters
 - `city`, required
 - `state`, not required, although OpenWeatherAPI will infer based on the state and the response might not be what you're looking for
@@ -68,5 +71,6 @@ The API returns a `location` field and a list of `forecasts` with 3 hour steps f
       "wind_speed": 10.67
     },
     ...
+  ]
 }
 ```
