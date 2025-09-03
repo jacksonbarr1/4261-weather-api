@@ -16,7 +16,7 @@ app.listen(port, () => {
 })
 
 app.get('/api/weather', async (req, res) => {
-    const { country, state, city } = req.query;
+    const { city, state, country } = req.query;
 
     console.log(`Fetching weather data for ${city}, ${state}, ${country}`);
 
@@ -24,7 +24,12 @@ app.get('/api/weather', async (req, res) => {
         return res.status(400).json({ error: 'City is a required query parameter.' });
     }
 
-    const [lat, long] = await getLatLong(city, state, country);
+    // Default country to 'USA' if not provided
+    const finalCountry = country || 'USA';
+    
+    // Call getLatLong with the parsed and defaulted parameters
+    const [lat, long] = await getLatLong(city, state, finalCountry);
+    
     if (!lat || !long) {
         return res.status(400).json({ error: 'Invalid location provided.' });
     }
@@ -56,6 +61,7 @@ app.get('/api/weather', async (req, res) => {
 
         res.json(summary);
     } catch (error) {
+        // You can add more specific error logging to help debug
         if (error.response) {
             res.status(error.response.status).json(error.response.data);
         } else if (error.request) {
@@ -67,13 +73,20 @@ app.get('/api/weather', async (req, res) => {
 });
 
 const getLatLong = async (city, state, country) => {
-    const url = `http://api.openweathermap.org/geo/1.0/direct?q=${city},${state},${country}&appid=${OPEN_WEATHER_API_KEY}`;
-
+    // Construct the query string, defaulting state/country to an empty string if not provided
+    const query = `${city}${state ? `,${state}` : ''}${country ? `,${country}` : ''}`;
+    const url = `http://api.openweathermap.org/geo/1.0/direct?q=${query}&limit=1&appid=${OPEN_WEATHER_API_KEY}`;
+    
     try {
         const response = await axios.get(url);
-        return [response.data[0].lat, response.data[0].lon]; 
+        if (response.data.length === 0) {
+            console.error('No location found for the given city, state, and country.');
+            return [null, null];
+        }
+        const { lat, lon } = response.data[0];
+        return [lat, lon];
     } catch (error) {
-        console.error('Error fetching latitude and longitude:', error);
-        throw error;
+        console.error('Error fetching latitude and longitude:', error.response ? error.response.data : error.message);
+        return [null, null];
     }
-}
+};
