@@ -8,7 +8,10 @@ const port = process.env.PORT || 3000;
 const OPEN_WEATHER_API_KEY = process.env.OPEN_WEATHER_API_KEY;
 const mobileApiKey = process.env.MOBILE_API_KEY;
 
-
+const metrics = {
+    totalRequests: 0,
+    cityCounty: {}
+};
 
 app.listen(port, () => {
     console.log('Server is running on port ' + port);
@@ -36,6 +39,12 @@ app.get('/api/weather', authenticateApiKey, async (req, res) => {
     if (!city) {
         return res.status(400).json({ error: 'City is a required query parameter.' });
     }
+
+    metrics.totalRequests += 1;
+
+    const normalizedCity = city.toLowerCase();
+    metrics.cityCounty[normalizedCity] = (metrics.cityCounty[normalizedCity] || 0) + 1;
+
 
     const finalCountry = country || 'USA';
     
@@ -90,10 +99,21 @@ app.get('/api/weather', authenticateApiKey, async (req, res) => {
     }
 });
 
+app.get('/metrics', authenticateApiKey, (req, res) => {
+    const sortedCities = Object.entries(metrics.cityCounty)
+        .sort((a, b) => b[1] - a[1]);
+
+    const mostQueriedCity = sortedCities.length > 0 ? sortedCities[0][0] : null;
+
+    res.status(200).json({
+        totalRequests: metrics.totalRequests,
+        mostQueriedCity
+    });
+});
+
 const getLatLong = async (city, state, country) => {
     const query = `${city}${state ? `,${state}` : ''}${country ? `,${country}` : ''}`;
     const url = `http://api.openweathermap.org/geo/1.0/direct?q=${query}&limit=1&appid=${OPEN_WEATHER_API_KEY}`;
-    
     try {
         const response = await axios.get(url);
         if (response.data.length === 0) {
